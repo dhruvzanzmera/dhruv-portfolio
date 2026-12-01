@@ -7,6 +7,8 @@ import formaImage from "../assets/FORMA_ A Modern E-commerce Experience.png";
 import nimbusImage from "../assets/Nimbus Admin Dashboard Showcase.png";
 import emberImage from "../assets/Ember & Root Restaurant Showcase.png";
 import orbitImage from "../assets/Orbit AI_ Your Smart Chat Companion.png";
+import wonderKidsImage from "../assets/WonderKids_ Play, Learn & Explore.png";
+import revlineImage from "../assets/Revline Car Marketplace.png";
 
 export const profile = {
   name: "Dhruv Zanzmera",
@@ -94,6 +96,48 @@ export const uiProjects = [
 ];
 
 export const frontendProjects = [
+  {
+    title: "Revline",
+    image: revlineImage,
+    liveUrl: "https://revline-car-marketplace.vercel.app/",
+    summary: "A responsive pre-owned car marketplace for browsing, comparing, and selling certified used cars across Gujarat.",
+    highlights: [
+      "Search and filter cars by brand, budget, city, fuel, transmission, ownership, and price",
+      "Grid and list views with shareable URL-based filters",
+      "Detailed car pages with specifications, galleries, EMI estimates, and WhatsApp inquiries",
+      "Car listing form with photo uploads and live preview",
+      "Persistent wishlist using local storage",
+      "Homepage with featured cars, testimonials, and brand browsing",
+      "SEO metadata, structured data, sitemap, and robots.txt",
+    ],
+    tech: [
+      { category: "Frontend", items: ["React 19", "Vite 8", "React Router 7"] },
+      { category: "Styling & animation", items: ["Tailwind CSS 4", "Framer Motion"] },
+      { category: "Icons & notifications", items: ["Lucide React", "React Toastify"] },
+      { category: "Storage", items: ["LocalStorage"] },
+    ],
+  },
+  {
+    title: "WonderKids",
+    image: wonderKidsImage,
+    liveUrl: "https://wonderkids-gamma.vercel.app/",
+    summary: "An interactive educational platform for children, with lessons, quizzes, stories, creative activities, and games that make learning fun.",
+    highlights: [
+      "Educational lessons across six subjects",
+      "Interactive educational games and quizzes",
+      "Read-aloud stories",
+      "Drawing, coloring, and music activities",
+      "User profiles and progress dashboard",
+      "Stars, levels, and achievements",
+    ],
+    tech: [
+      { category: "Frontend", items: ["React", "Vite", "React Router"] },
+      { category: "Styling & animation", items: ["Tailwind CSS", "Framer Motion"] },
+      { category: "Icons", items: ["Lucide React"] },
+      { category: "Storage", items: ["LocalStorage"] },
+      { category: "Language", items: ["JavaScript"] },
+    ],
+  },
   {
     title: "SkyPulse",
     image: skyPulseImage,

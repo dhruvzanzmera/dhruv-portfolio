@@ -1,17 +1,188 @@
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import SectionHeading from "./SectionHeading";
 import { frontendProjects, fullStackProjects, uiProjects } from "../data/content";
 
 const allFrontendProjects = [...uiProjects, ...frontendProjects];
 
-function ProjectCard({ project, category, i }) {
+function EyeIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-4 w-4" stroke="currentColor" strokeWidth="1.8">
+      <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+      <circle cx="12" cy="12" r="2.5" />
+    </svg>
+  );
+}
+
+function ExternalLinkIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-4 w-4" stroke="currentColor" strokeWidth="1.8">
+      <path d="M13 5h6v6M19 5l-9 9" />
+      <path d="M18 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+    </svg>
+  );
+}
+
+function ProjectDetailsModal({ project, onClose }) {
+  const dialogRef = useRef(null);
+  const closeButtonRef = useRef(null);
+
+  useEffect(() => {
+    if (!project) return undefined;
+
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+      const focusable = dialogRef.current?.querySelectorAll(
+        'a[href], button:not(:disabled), [tabindex]:not([tabindex="-1"])',
+      );
+      if (!focusable?.length) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+      previousFocus?.focus?.();
+    };
+  }, [onClose, project]);
+
+  if (!project) return null;
+
+  return createPortal(
+    <motion.div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-void/80 p-4 backdrop-blur-sm sm:p-6"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <motion.div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="project-details-title"
+        data-lenis-prevent
+        onMouseDown={(event) => event.stopPropagation()}
+        initial={{ opacity: 0, y: 18, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.2 }}
+        className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-surface shadow-2xl shadow-black/40"
+      >
+        <div className="flex items-start justify-between gap-5 p-5 sm:p-7">
+          <div>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-hot">{project.category}</p>
+            <h2 id="project-details-title" className="font-display text-2xl font-bold tracking-tight text-bone sm:text-3xl">
+              {project.title}
+            </h2>
+          </div>
+          <button
+            ref={closeButtonRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Close project details"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 text-dim transition-colors hover:border-hot/40 hover:text-bone"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-4 w-4" stroke="currentColor" strokeWidth="2">
+              <path d="m6 6 12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+
+        <img
+          src={project.image}
+          alt={`${project.title} project preview`}
+          className="aspect-video w-full border-y border-white/10 bg-void object-cover"
+        />
+
+        <div className="space-y-6 p-5 sm:p-7">
+          <p className="leading-relaxed text-dim">{project.summary}</p>
+
+          {project.tech?.length > 0 && (
+            <section aria-label="Technologies used">
+              <h3 className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-bone">Technology</h3>
+              <dl className="grid gap-3 sm:grid-cols-2">
+                {project.tech.map((group) => (
+                  <div key={group.category} className="rounded-xl border border-white/10 bg-white/[0.025] p-3">
+                    <dt className="mb-1 text-sm font-semibold text-bone">{group.category}</dt>
+                    <dd className="text-sm leading-relaxed text-dim">{group.items.join(" · ")}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+
+          {project.highlights?.length > 0 && (
+            <section aria-label="Project highlights">
+              <h3 className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-bone">Highlights</h3>
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {project.highlights.map((highlight) => (
+                  <li key={highlight} className="flex gap-2 text-sm leading-relaxed text-dim">
+                    <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-hot" />
+                    {highlight}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {project.features?.length > 0 && (
+            <section aria-label="Key features">
+              <h3 className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-bone">Key features</h3>
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {project.features.map((feature) => (
+                  <li key={feature} className="flex gap-2 text-sm leading-relaxed text-dim">
+                    <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-hot" />
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <a
+            href={project.liveUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 rounded-full bg-hot px-5 py-2.5 text-sm font-semibold text-void transition-transform hover:scale-[1.03]"
+          >
+            Visit live project <ExternalLinkIcon />
+          </a>
+        </div>
+      </motion.div>
+    </motion.div>,
+    document.body,
+  );
+}
+
+function ProjectCard({ project, category, i, onOpenDetails }) {
   const ref = useRef(null);
   const mx = useMotionValue(0.5);
   const my = useMotionValue(0.5);
   const rotateX = useSpring(useTransform(my, [0, 1], [7, -7]), { stiffness: 200, damping: 20 });
   const rotateY = useSpring(useTransform(mx, [0, 1], [-7, 7]), { stiffness: 200, damping: 20 });
-  const highlights = project.highlights ?? project.tech.map((group) => group.items[0]).slice(0, 5);
 
   const onMove = (e) => {
     const r = ref.current.getBoundingClientRect();
@@ -37,7 +208,7 @@ function ProjectCard({ project, category, i }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.7, delay: i * 0.1 }}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-haze p-3 transition-colors duration-300 hover:border-hot/30 sm:p-4"
+      className="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-haze p-3 transition-colors duration-300 hover:border-hot/30 sm:p-4"
     >
       <div
         className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
@@ -47,7 +218,7 @@ function ProjectCard({ project, category, i }) {
         }}
       />
 
-      <div className="relative flex flex-1 flex-col">
+      <div className="relative">
         <div className="relative aspect-video overflow-hidden rounded-xl border border-white/10 bg-surface">
           <img
             src={project.image}
@@ -59,70 +230,39 @@ function ProjectCard({ project, category, i }) {
             {category}
           </span>
         </div>
-        <div className="mt-4 flex items-center gap-3">
+        <div className="mt-4 flex items-center justify-between gap-3">
           <h3 className="font-display text-[clamp(1rem,1.15vw,1.25rem)] font-bold leading-tight tracking-tight">{project.title}</h3>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onOpenDetails(project, category)}
+              aria-label={`View details for ${project.title}`}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-hot transition-colors hover:border-hot/40 hover:bg-hot/10"
+            >
+              <EyeIcon />
+            </button>
           <a
             href={project.liveUrl}
             target="_blank"
             rel="noreferrer"
             aria-label={`Open ${project.title} project in a new tab`}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-hot transition-colors hover:border-hot/40 hover:bg-hot/10"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-hot transition-colors hover:border-hot/40 hover:bg-hot/10"
           >
-            <span aria-hidden="true">↗</span>
+            <ExternalLinkIcon />
           </a>
+          </div>
         </div>
         <p className="mt-2 line-clamp-3 text-[clamp(0.85rem,0.85vw,0.95rem)] leading-relaxed text-dim">{project.summary}</p>
-        <ul aria-label={`${project.title} highlights`} className="mt-auto flex flex-wrap gap-1.5 pt-4">
-          {highlights.map((highlight) => (
-            <li
-              key={highlight}
-              className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[0.7rem] font-medium text-dim"
-            >
-              {highlight}
-            </li>
-          ))}
-        </ul>
-        {Array.isArray(project.features) && (
-          <details className="mt-4 border-t border-white/10 pt-3 text-sm text-dim">
-            <summary className="flex cursor-pointer list-none items-center justify-between font-semibold transition-colors hover:text-bone">
-              Technology &amp; key features
-              <span aria-hidden="true" className="text-lg leading-none text-hot">+</span>
-            </summary>
-            <div className="mt-4 space-y-4">
-              <div>
-                <h4 className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-bone">Technology</h4>
-                <dl className="space-y-2">
-                  {project.tech.map((group) => (
-                    <div key={group.category}>
-                      <dt className="font-medium text-bone">{group.category}</dt>
-                      <dd>{group.items.join(" · ")}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-              <div>
-                <h4 className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-bone">Key features</h4>
-                <ul className="flex flex-wrap gap-1.5">
-                  {project.features.map((feature) => (
-                    <li key={feature} className="rounded-full border border-hot/20 bg-hot/[0.06] px-2.5 py-1 text-xs text-dim">
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </details>
-        )}
       </div>
     </motion.article>
   );
 }
 
-function ProjectGrid({ projects, category }) {
+function ProjectGrid({ projects, category, onOpenDetails }) {
   return (
-    <div className="grid auto-rows-fr items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {projects.map((project, i) => (
-        <ProjectCard key={project.title} project={project} category={category} i={i} />
+        <ProjectCard key={project.title} project={project} category={category} i={i} onOpenDetails={onOpenDetails} />
       ))}
     </div>
   );
@@ -130,7 +270,10 @@ function ProjectGrid({ projects, category }) {
 
 export default function Projects() {
   const [activeTab, setActiveTab] = useState("full-stack");
+  const [selectedProject, setSelectedProject] = useState(null);
   const isFullStack = activeTab === "full-stack";
+  const openProjectDetails = (project, category) => setSelectedProject({ ...project, category });
+  const closeProjectDetails = useCallback(() => setSelectedProject(null), []);
 
   const handleTabKeyDown = (event) => {
     const tabs = Array.from(event.currentTarget.parentElement.querySelectorAll('[role="tab"]'));
@@ -210,9 +353,10 @@ export default function Projects() {
         tabIndex={0}
       >
         {isFullStack
-          ? <ProjectGrid projects={fullStackProjects} category="Full-stack application" />
-          : <ProjectGrid projects={allFrontendProjects} category="Frontend project" />}
+          ? <ProjectGrid projects={fullStackProjects} category="Full-stack application" onOpenDetails={openProjectDetails} />
+          : <ProjectGrid projects={allFrontendProjects} category="Frontend project" onOpenDetails={openProjectDetails} />}
       </div>
+      <ProjectDetailsModal project={selectedProject} onClose={closeProjectDetails} />
     </section>
   );
 }
