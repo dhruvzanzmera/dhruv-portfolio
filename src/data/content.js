@@ -21,6 +21,7 @@ export const profile = {
 
 export const navLinks = [
   { label: "Projects", href: "#projects" },
+  { label: "Process", href: "#process" },
   { label: "Skills", href: "#skills" },
   { label: "Experience", href: "#experience" },
   { label: "About", href: "#about" },

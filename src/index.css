@@ -1,30 +1,40 @@
-@config "../tailwind.config.js";
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #0d1117;
-  --color-surface: #151b23;
-  --color-ink: #edf1f5;
-  --color-muted: #a2abb7;
-  --color-accent: #8ab4d6;
-  --color-accent-soft: #1c2a38;
-  --color-selection-text: #0d1117;
-  --color-line: #29323e;
-  --color-void: #0d1117;
-  --color-haze: #151b23;
-  --color-bone: #edf1f5;
-  --color-dim: #a2abb7;
-  --color-hot: #8ab4d6;
-  --color-electric: #8ab4d6;
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-paper: #08090b;
+  --color-surface: #0f1115;
+  --color-raised: #161920;
+  --color-ink: #eef1f4;
+  --color-muted: #8b94a1;
+  --color-accent: #9cc3e6;
+  --color-accent-deep: #5d8fbd;
+  --color-line: rgb(255 255 255 / 0.08);
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-drift: drift 18s ease-in-out infinite alternate;
+  --animate-drift-slow: drift 26s ease-in-out infinite alternate-reverse;
+  --animate-spin-slow: spin 18s linear infinite;
+  --animate-shine: shine 6s linear infinite;
+}
+
+@keyframes drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(6%, -8%, 0) scale(1.12); }
+  100% { transform: translate3d(-6%, 6%, 0) scale(0.94); }
+}
+
+@keyframes shine {
+  to { background-position: 200% center; }
 }
 
 :root {
   color-scheme: dark;
-}
-
-html.lenis,
-html.lenis body {
-  height: auto;
 }
 
 html {
@@ -32,21 +42,32 @@ html {
   scroll-padding-top: 6rem;
 }
 
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
 .lenis.lenis-smooth {
   scroll-behavior: auto !important;
 }
 
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  color: var(--color-selection-text);
+  color: var(--color-paper);
   background: var(--color-accent);
 }
 
@@ -55,7 +76,8 @@ body {
   a,
   button,
   input,
-  textarea {
+  textarea,
+  [role="tab"] {
     cursor: none;
   }
 }
@@ -63,38 +85,50 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
+  border-radius: 6px;
 }
 
-.hero-grid {
+/* film grain over everything */
+.grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.bg-grid {
   background-image:
-    linear-gradient(to right, rgb(237 241 245 / 3%) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(237 241 245 / 3%) 1px, transparent 1px);
-  background-size: 72px 72px;
-  mask-image: linear-gradient(to bottom, black, transparent 85%);
+    linear-gradient(to right, rgb(255 255 255 / 3.5%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 3.5%) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black 30%, transparent 80%);
 }
 
-.hero-glow {
-  background: radial-gradient(ellipse at 68% 46%, rgb(138 180 214 / 12%), transparent 48%);
+.text-shine {
+  background: linear-gradient(110deg, var(--color-accent) 20%, #ffffff 40%, var(--color-accent) 60%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: var(--animate-shine);
 }
 
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(238 241 244 / 0.35);
 }
 
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee 35s linear infinite;
-}
-
-.marquee-reverse {
-  animation-direction: reverse;
+/* spotlight that follows the pointer inside a card */
+.spotlight {
+  background: radial-gradient(
+    480px circle at var(--mx, 50%) var(--my, 50%),
+    rgb(156 195 230 / 0.12),
+    transparent 45%
+  );
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

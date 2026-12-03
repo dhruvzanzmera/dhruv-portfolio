@@ -1,6 +1,8 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Lenis from "lenis";
-import { MotionConfig } from "motion/react";
+import { AnimatePresence, MotionConfig } from "motion/react";
+import { setLenis, startScroll, stopScroll } from "./lib/motion";
+import Preloader from "./components/Preloader";
 import Cursor from "./components/Cursor";
 import ScrollBar from "./components/ScrollBar";
 import Navbar from "./components/Navbar";
@@ -15,10 +17,14 @@ import Footer from "./components/Footer";
 import FloatingActions from "./components/FloatingActions";
 
 export default function App() {
+  const [loading, setLoading] = useState(true);
+  const finishLoading = useCallback(() => setLoading(false), []);
+
   // smooth inertia scrolling (skipped when the visitor prefers reduced motion)
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({ anchors: true });
+    const lenis = new Lenis({ anchors: true, lerp: 0.085, wheelMultiplier: 0.95 });
+    setLenis(lenis);
     let id;
     const raf = (t) => {
       lenis.raf(t);
@@ -28,16 +34,31 @@ export default function App() {
     return () => {
       cancelAnimationFrame(id);
       lenis.destroy();
+      setLenis(null);
     };
   }, []);
 
+  // keep the page still while the preloader is on screen
+  useEffect(() => {
+    if (loading) {
+      window.scrollTo(0, 0);
+      document.documentElement.style.overflow = "hidden";
+      stopScroll();
+    } else {
+      document.documentElement.style.overflow = "";
+      startScroll();
+    }
+  }, [loading]);
+
   return (
     <MotionConfig reducedMotion="user">
+      <AnimatePresence mode="wait">{loading && <Preloader key="preloader" onDone={finishLoading} />}</AnimatePresence>
       <Cursor />
       <ScrollBar />
-      <Navbar />
+      <div aria-hidden="true" className="grain pointer-events-none fixed inset-0 z-[95] opacity-[0.045] mix-blend-overlay" />
+      <Navbar ready={!loading} />
       <main>
-        <Hero />
+        <Hero ready={!loading} />
         <Marquee />
         <Projects />
         <Process />

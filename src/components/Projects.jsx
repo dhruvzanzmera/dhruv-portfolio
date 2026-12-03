@@ -1,39 +1,35 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import SectionHeading from "./SectionHeading";
+import { easeExpo, easeInOut, startScroll, stopScroll } from "../lib/motion";
 import { frontendProjects, fullStackProjects, uiProjects } from "../data/content";
 
-const allFrontendProjects = [...uiProjects, ...frontendProjects];
+const tabs = [
+  { id: "full-stack", label: "Full-stack", category: "Full-stack application", projects: fullStackProjects },
+  { id: "frontend", label: "Frontend", category: "Frontend project", projects: [...uiProjects, ...frontendProjects] },
+];
 
-function EyeIcon() {
+const tagsFor = (project) =>
+  (project.tech ? project.tech.flatMap((g) => g.items) : project.highlights ?? []).slice(0, 4);
+
+function ArrowIcon({ className = "h-4 w-4" }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-4 w-4" stroke="currentColor" strokeWidth="1.8">
-      <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
-      <circle cx="12" cy="12" r="2.5" />
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className={className} stroke="currentColor" strokeWidth="1.8">
+      <path d="M7 17 17 7M8 7h9v9" />
     </svg>
   );
 }
 
-function ExternalLinkIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-4 w-4" stroke="currentColor" strokeWidth="1.8">
-      <path d="M13 5h6v6M19 5l-9 9" />
-      <path d="M18 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
-    </svg>
-  );
-}
-
-function ProjectDetailsModal({ project, onClose }) {
+function ProjectDrawer({ project, onClose }) {
   const dialogRef = useRef(null);
   const closeButtonRef = useRef(null);
 
   useEffect(() => {
-    if (!project) return undefined;
-
     const previousFocus = document.activeElement;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    stopScroll();
     closeButtonRef.current?.focus();
 
     const handleKeyDown = (event) => {
@@ -42,13 +38,9 @@ function ProjectDetailsModal({ project, onClose }) {
         onClose();
         return;
       }
-
       if (event.key !== "Tab") return;
-      const focusable = dialogRef.current?.querySelectorAll(
-        'a[href], button:not(:disabled), [tabindex]:not([tabindex="-1"])',
-      );
+      const focusable = dialogRef.current?.querySelectorAll('a[href], button:not(:disabled), [tabindex]:not([tabindex="-1"])');
       if (!focusable?.length) return;
-
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       if (event.shiftKey && document.activeElement === first) {
@@ -63,300 +55,318 @@ function ProjectDetailsModal({ project, onClose }) {
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
+      startScroll();
       document.removeEventListener("keydown", handleKeyDown);
-      previousFocus?.focus?.();
+      previousFocus?.focus?.({ preventScroll: true });
     };
-  }, [onClose, project]);
+  }, [onClose]);
 
-  if (!project) return null;
+  const listSection = (label, items) =>
+    items?.length > 0 && (
+      <section aria-label={label}>
+        <h3 className="mb-4 font-mono text-[0.7rem] uppercase tracking-[0.2em] text-muted">{label}</h3>
+        <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+          {items.map((item, i) => (
+            <motion.li
+              key={item}
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.5 + i * 0.04, duration: 0.6, ease: easeExpo }}
+              className="flex gap-3 text-sm leading-relaxed text-ink/80"
+            >
+              <span aria-hidden="true" className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent" />
+              {item}
+            </motion.li>
+          ))}
+        </ul>
+      </section>
+    );
 
   return createPortal(
-    <motion.div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-void/80 p-4 backdrop-blur-sm sm:p-6"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
+    <div className="fixed inset-0 z-[100] flex justify-end">
+      <motion.div
+        aria-hidden="true"
+        className="absolute inset-0 bg-paper/70 backdrop-blur-md"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.5 }}
+        onMouseDown={onClose}
+      />
       <motion.div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="project-details-title"
         data-lenis-prevent
-        onMouseDown={(event) => event.stopPropagation()}
-        initial={{ opacity: 0, y: 18, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.2 }}
-        className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-surface shadow-2xl shadow-black/40"
+        initial={{ x: "100%" }}
+        animate={{ x: 0 }}
+        exit={{ x: "100%" }}
+        transition={{ duration: 0.8, ease: easeInOut }}
+        className="relative h-full w-full max-w-2xl overflow-y-auto overscroll-contain border-l border-line bg-surface shadow-2xl shadow-black/60"
       >
-        <div className="flex items-start justify-between gap-5 p-5 sm:p-7">
-          <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-hot">{project.category}</p>
-            <h2 id="project-details-title" className="font-display text-2xl font-bold tracking-tight text-bone sm:text-3xl">
-              {project.title}
-            </h2>
-          </div>
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-5 border-b border-line bg-surface/85 px-6 py-4 backdrop-blur-xl sm:px-8">
+          <p className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-accent">{project.category}</p>
           <button
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="Close project details"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 text-dim transition-colors hover:border-hot/40 hover:text-bone"
+            className="group inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line text-muted transition-colors hover:border-accent hover:text-ink"
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-4 w-4" stroke="currentColor" strokeWidth="2">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-4 w-4 transition-transform duration-500 group-hover:rotate-90" stroke="currentColor" strokeWidth="2">
               <path d="m6 6 12 12M18 6 6 18" />
             </svg>
           </button>
         </div>
 
-        <img
-          src={project.image}
-          alt={`${project.title} project preview`}
-          className="aspect-video w-full border-y border-white/10 bg-void object-cover"
-        />
+        <div className="px-6 pt-8 sm:px-8">
+          <div className="overflow-hidden">
+            <motion.h2
+              id="project-details-title"
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              transition={{ delay: 0.35, duration: 0.9, ease: easeExpo }}
+              className="font-display text-4xl font-semibold tracking-[-0.04em] sm:text-5xl"
+            >
+              {project.title}
+            </motion.h2>
+          </div>
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.45, duration: 0.8, ease: easeExpo }}
+            className="mt-4 text-base leading-relaxed text-muted sm:text-lg"
+          >
+            {project.summary}
+          </motion.p>
+        </div>
 
-        <div className="space-y-6 p-5 sm:p-7">
-          <p className="leading-relaxed text-dim">{project.summary}</p>
+        <motion.div
+          initial={{ clipPath: "inset(0% 0% 100% 0%)" }}
+          animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
+          transition={{ delay: 0.4, duration: 1.1, ease: easeExpo }}
+          className="mx-6 mt-8 overflow-hidden rounded-2xl border border-line sm:mx-8"
+        >
+          <motion.img
+            src={project.image}
+            alt={`${project.title} project preview`}
+            initial={{ scale: 1.2 }}
+            animate={{ scale: 1 }}
+            transition={{ delay: 0.4, duration: 1.4, ease: easeExpo }}
+            className="aspect-video w-full bg-paper object-cover"
+          />
+        </motion.div>
 
+        <div className="space-y-10 px-6 py-10 sm:px-8">
           {project.tech?.length > 0 && (
             <section aria-label="Technologies used">
-              <h3 className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-bone">Technology</h3>
-              <dl className="grid gap-3 sm:grid-cols-2">
-                {project.tech.map((group) => (
-                  <div key={group.category} className="rounded-xl border border-white/10 bg-white/[0.025] p-3">
-                    <dt className="mb-1 text-sm font-semibold text-bone">{group.category}</dt>
-                    <dd className="text-sm leading-relaxed text-dim">{group.items.join(" · ")}</dd>
-                  </div>
+              <h3 className="mb-4 font-mono text-[0.7rem] uppercase tracking-[0.2em] text-muted">Technology</h3>
+              <dl className="divide-y divide-line border-y border-line">
+                {project.tech.map((group, i) => (
+                  <motion.div
+                    key={group.category}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.5 + i * 0.05, duration: 0.6, ease: easeExpo }}
+                    className="grid gap-1 py-3 sm:grid-cols-[11rem_1fr] sm:gap-4"
+                  >
+                    <dt className="text-sm font-medium text-ink">{group.category}</dt>
+                    <dd className="text-sm leading-relaxed text-muted">{group.items.join(" · ")}</dd>
+                  </motion.div>
                 ))}
               </dl>
             </section>
           )}
 
-          {project.highlights?.length > 0 && (
-            <section aria-label="Project highlights">
-              <h3 className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-bone">Highlights</h3>
-              <ul className="grid gap-2 sm:grid-cols-2">
-                {project.highlights.map((highlight) => (
-                  <li key={highlight} className="flex gap-2 text-sm leading-relaxed text-dim">
-                    <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-hot" />
-                    {highlight}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {project.features?.length > 0 && (
-            <section aria-label="Key features">
-              <h3 className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-bone">Key features</h3>
-              <ul className="grid gap-2 sm:grid-cols-2">
-                {project.features.map((feature) => (
-                  <li key={feature} className="flex gap-2 text-sm leading-relaxed text-dim">
-                    <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-hot" />
-                    {feature}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+          {listSection("Highlights", project.highlights)}
+          {listSection("Key features", project.features)}
 
           <a
             href={project.liveUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-hot px-5 py-2.5 text-sm font-semibold text-void transition-transform hover:scale-[1.03]"
+            className="group relative inline-flex items-center gap-3 overflow-hidden rounded-full bg-accent px-7 py-4 font-medium text-paper"
           >
-            Visit live project <ExternalLinkIcon />
+            <span className="absolute inset-0 translate-y-full rounded-full bg-ink transition-transform duration-500 ease-[var(--ease-expo)] group-hover:translate-y-0" />
+            <span className="relative">Visit live project</span>
+            <ArrowIcon className="relative h-4 w-4 transition-transform duration-500 group-hover:rotate-45" />
           </a>
         </div>
       </motion.div>
-    </motion.div>,
+    </div>,
     document.body,
   );
 }
 
-function ProjectCard({ project, category, i, onOpenDetails }) {
+function ProjectCard({ project, category, index, onOpen, offset }) {
   const ref = useRef(null);
-  const mx = useMotionValue(0.5);
-  const my = useMotionValue(0.5);
-  const rotateX = useSpring(useTransform(my, [0, 1], [7, -7]), { stiffness: 200, damping: 20 });
-  const rotateY = useSpring(useTransform(mx, [0, 1], [-7, 7]), { stiffness: 200, damping: 20 });
-
-  const onMove = (e) => {
+  const onPointerMove = (e) => {
     const r = ref.current.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width;
-    const py = (e.clientY - r.top) / r.height;
-    mx.set(px);
-    my.set(py);
-    ref.current.style.setProperty("--mx", `${px * 100}%`);
-    ref.current.style.setProperty("--my", `${py * 100}%`);
-  };
-  const onLeave = () => {
-    mx.set(0.5);
-    my.set(0.5);
+    ref.current.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    ref.current.style.setProperty("--my", `${e.clientY - r.top}px`);
   };
 
   return (
     <motion.article
       ref={ref}
-      onMouseMove={onMove}
-      onMouseLeave={onLeave}
-      style={{ rotateX, rotateY, transformPerspective: 900 }}
-      initial={{ opacity: 0, y: 60 }}
+      onPointerMove={onPointerMove}
+      initial={{ opacity: 0, y: 80 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.7, delay: i * 0.1 }}
-      className="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-haze p-3 transition-colors duration-300 hover:border-hot/30 sm:p-4"
+      viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+      transition={{ duration: 1, ease: easeExpo, delay: (index % 3) * 0.08 }}
+      className={`group relative ${offset ? "md:even:mt-32" : ""}`}
     >
-      <div
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{
-          background:
-            "radial-gradient(420px circle at var(--mx,50%) var(--my,50%), rgba(138,180,214,.10), transparent 45%)",
-        }}
-      />
-
-      <div className="relative">
-        <div className="relative aspect-video overflow-hidden rounded-xl border border-white/10 bg-surface">
+      <button
+        type="button"
+        onClick={() => onOpen(project, category)}
+        aria-label={`View details for ${project.title}`}
+        data-cursor="View"
+        className="relative block w-full overflow-hidden rounded-[1.25rem] border border-line bg-surface text-left"
+      >
+        <motion.div
+          initial={{ clipPath: "inset(12% 12% 12% 12% round 1.25rem)" }}
+          whileInView={{ clipPath: "inset(0% 0% 0% 0% round 1.25rem)" }}
+          viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+          transition={{ duration: 1.3, ease: easeExpo }}
+          className="relative aspect-video overflow-hidden"
+        >
           <img
             src={project.image}
-            alt={`${project.title} project preview`}
+            alt=""
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.4s] ease-[var(--ease-expo)] group-hover:scale-[1.06]"
           />
-          <span className="absolute left-3 top-3 rounded-full border border-white/15 bg-void/75 px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-bone backdrop-blur-md">
-            {category}
-          </span>
-        </div>
-        <div className="mt-4 flex items-center justify-between gap-3">
-          <h3 className="font-display text-[clamp(1rem,1.15vw,1.25rem)] font-bold leading-tight tracking-tight">{project.title}</h3>
-          <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onOpenDetails(project, category)}
-              aria-label={`View details for ${project.title}`}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-hot transition-colors hover:border-hot/40 hover:bg-hot/10"
-            >
-              <EyeIcon />
-            </button>
-          <a
-            href={project.liveUrl}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`Open ${project.title} project in a new tab`}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-hot transition-colors hover:border-hot/40 hover:bg-hot/10"
-          >
-            <ExternalLinkIcon />
-          </a>
-          </div>
-        </div>
-        <p className="mt-2 line-clamp-3 text-[clamp(0.85rem,0.85vw,0.95rem)] leading-relaxed text-dim">{project.summary}</p>
-      </div>
-    </motion.article>
-  );
-}
+          <div className="absolute inset-0 bg-gradient-to-t from-paper/80 via-paper/0 to-paper/0 opacity-60 transition-opacity duration-700 group-hover:opacity-90" />
+          <div className="spotlight pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+        </motion.div>
+        <span className="absolute bottom-4 left-4 rounded-full border border-white/15 bg-paper/60 px-3 py-1 font-mono text-[0.62rem] uppercase tracking-[0.18em] text-ink backdrop-blur-md">
+          {category}
+        </span>
+      </button>
 
-function ProjectGrid({ projects, category, onOpenDetails }) {
-  return (
-    <div className="grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {projects.map((project, i) => (
-        <ProjectCard key={project.title} project={project} category={category} i={i} onOpenDetails={onOpenDetails} />
-      ))}
-    </div>
+      <div className="mt-5 flex items-start justify-between gap-5">
+        <div className="min-w-0">
+          <p className="mb-2 font-mono text-[0.65rem] text-muted">{String(index + 1).padStart(2, "0")}</p>
+          <h3 className="font-display text-2xl font-semibold tracking-[-0.03em] sm:text-[1.7rem]">
+            <span className="bg-gradient-to-r from-accent to-accent bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-1 transition-[background-size] duration-700 ease-[var(--ease-expo)] group-hover:bg-[length:100%_1px]">
+              {project.title}
+            </span>
+          </h3>
+          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted sm:text-[0.95rem]">{project.summary}</p>
+        </div>
+        <a
+          href={project.liveUrl}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`Open ${project.title} live project in a new tab`}
+          className="group/link flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line text-ink transition-all duration-500 hover:border-accent hover:bg-accent hover:text-paper"
+        >
+          <ArrowIcon className="h-4 w-4 transition-transform duration-500 group-hover/link:rotate-45" />
+        </a>
+      </div>
+
+      <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Key technologies">
+        {tagsFor(project).map((tag) => (
+          <li key={tag} className="rounded-full border border-line px-2.5 py-1 font-mono text-[0.65rem] uppercase tracking-[0.08em] text-muted">
+            {tag}
+          </li>
+        ))}
+      </ul>
+    </motion.article>
   );
 }
 
 export default function Projects() {
   const [activeTab, setActiveTab] = useState("full-stack");
   const [selectedProject, setSelectedProject] = useState(null);
-  const isFullStack = activeTab === "full-stack";
-  const openProjectDetails = (project, category) => setSelectedProject({ ...project, category });
-  const closeProjectDetails = useCallback(() => setSelectedProject(null), []);
+  const current = tabs.find((t) => t.id === activeTab);
+  const openProject = (project, category) => setSelectedProject({ ...project, category });
+  const closeProject = useCallback(() => setSelectedProject(null), []);
 
   const handleTabKeyDown = (event) => {
-    const tabs = Array.from(event.currentTarget.parentElement.querySelectorAll('[role="tab"]'));
-    const currentIndex = tabs.indexOf(event.currentTarget);
-    let nextIndex;
-
-    switch (event.key) {
-      case "ArrowRight":
-        nextIndex = (currentIndex + 1) % tabs.length;
-        break;
-      case "ArrowLeft":
-        nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
-        break;
-      case "Home":
-        nextIndex = 0;
-        break;
-      case "End":
-        nextIndex = tabs.length - 1;
-        break;
-      default:
-        return;
-    }
-
+    const els = Array.from(event.currentTarget.parentElement.querySelectorAll('[role="tab"]'));
+    const i = els.indexOf(event.currentTarget);
+    const next = { ArrowRight: (i + 1) % els.length, ArrowLeft: (i - 1 + els.length) % els.length, Home: 0, End: els.length - 1 }[event.key];
+    if (next === undefined) return;
     event.preventDefault();
-    tabs[nextIndex].focus();
-    tabs[nextIndex].click();
+    els[next].focus();
+    els[next].click();
   };
 
   return (
-    <section id="projects" className="mx-auto max-w-7xl border-t border-line px-5 pb-12 pt-20 md:pb-16 md:pt-32">
-      <SectionHeading
-        title={isFullStack ? "Full-stack projects" : "Frontend projects"}
-        text={isFullStack
-          ? "Products built across the frontend, backend, database, and integrated services."
-          : "A mix of React applications and HTML, CSS, and JavaScript builds, each shaped around a clear idea and a considered experience."}
-      />
-      <div
-        role="tablist"
-        aria-label="Project categories"
-        className="mb-8 flex w-fit gap-2 rounded-full border border-line bg-surface p-1.5"
-      >
-        <button
-          id="full-stack-tab"
-          type="button"
-          role="tab"
-          aria-selected={isFullStack}
-          aria-controls="project-tabpanel"
-          tabIndex={isFullStack ? 0 : -1}
-          onClick={() => setActiveTab("full-stack")}
-          onKeyDown={handleTabKeyDown}
-          className={`rounded-full px-5 py-2.5 text-sm font-semibold transition-colors ${
-            isFullStack ? "bg-hot text-void" : "text-muted hover:text-ink"
-          }`}
-        >
-          Full-stack
-        </button>
-        <button
-          id="frontend-tab"
-          type="button"
-          role="tab"
-          aria-selected={!isFullStack}
-          aria-controls="project-tabpanel"
-          tabIndex={isFullStack ? -1 : 0}
-          onClick={() => setActiveTab("frontend")}
-          onKeyDown={handleTabKeyDown}
-          className={`rounded-full px-5 py-2.5 text-sm font-semibold transition-colors ${
-            !isFullStack ? "bg-hot text-void" : "text-muted hover:text-ink"
-          }`}
-        >
-          Frontend
-        </button>
+    <section id="projects" className="relative mx-auto max-w-7xl px-5 pb-16 pt-24 md:pb-24 md:pt-36">
+      <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+        <SectionHeading
+          index="01"
+          label="Selected work"
+          title="Things I've"
+          italic="built."
+          text="Full-stack products built across frontend, backend, database and services, alongside frontend builds shaped around a clear idea."
+          className="!mb-0"
+        />
+        <div role="tablist" aria-label="Project categories" className="relative flex w-fit shrink-0 gap-1 rounded-full border border-line bg-surface/70 p-1.5 backdrop-blur">
+          {tabs.map((t) => {
+            const selected = t.id === activeTab;
+            return (
+              <button
+                key={t.id}
+                id={`${t.id}-tab`}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                aria-controls="project-tabpanel"
+                tabIndex={selected ? 0 : -1}
+                onClick={() => setActiveTab(t.id)}
+                onKeyDown={handleTabKeyDown}
+                className={`relative z-0 flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors duration-300 ${
+                  selected ? "text-paper" : "text-muted hover:text-ink"
+                }`}
+              >
+                {selected && (
+                  <motion.span
+                    layoutId="project-tab-pill"
+                    className="absolute inset-0 -z-10 rounded-full bg-accent"
+                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                  />
+                )}
+                {t.label}
+                <span className={`font-mono text-[0.65rem] ${selected ? "text-paper/60" : "text-muted/60"}`}>
+                  {String(t.projects.length).padStart(2, "0")}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
-      <div
-        id="project-tabpanel"
-        role="tabpanel"
-        aria-labelledby={isFullStack ? "full-stack-tab" : "frontend-tab"}
-        tabIndex={0}
-      >
-        {isFullStack
-          ? <ProjectGrid projects={fullStackProjects} category="Full-stack application" onOpenDetails={openProjectDetails} />
-          : <ProjectGrid projects={allFrontendProjects} category="Frontend project" onOpenDetails={openProjectDetails} />}
+
+      <div id="project-tabpanel" role="tabpanel" aria-labelledby={`${activeTab}-tab`} tabIndex={0} className="mt-14 md:mt-20">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, y: -30, filter: "blur(6px)" }}
+            transition={{ duration: 0.45, ease: easeExpo }}
+            className={`grid gap-x-8 gap-y-16 md:grid-cols-2 ${current.projects.length > 2 ? "lg:grid-cols-3 lg:gap-x-6" : ""}`}
+          >
+            {current.projects.map((project, i) => (
+              <ProjectCard
+                key={project.title}
+                project={project}
+                category={current.category}
+                index={i}
+                onOpen={openProject}
+                offset={current.projects.length === 2}
+              />
+            ))}
+          </motion.div>
+        </AnimatePresence>
       </div>
-      <ProjectDetailsModal project={selectedProject} onClose={closeProjectDetails} />
+
+      <AnimatePresence>
+        {selectedProject && <ProjectDrawer key={selectedProject.title} project={selectedProject} onClose={closeProject} />}
+      </AnimatePresence>
     </section>
   );
 }
