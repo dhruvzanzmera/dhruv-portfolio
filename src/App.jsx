@@ -16,9 +16,25 @@ import Contact from "./components/Contact";
 import Footer from "./components/Footer";
 import FloatingActions from "./components/FloatingActions";
 
+const INTRO_KEY = "dz-intro-seen";
+
 export default function App() {
-  const [loading, setLoading] = useState(true);
-  const finishLoading = useCallback(() => setLoading(false), []);
+  // the intro plays once per browser session; returning to the tab or reloading goes straight in
+  const [loading, setLoading] = useState(() => {
+    try {
+      return !sessionStorage.getItem(INTRO_KEY);
+    } catch {
+      return true;
+    }
+  });
+  const finishLoading = useCallback(() => {
+    try {
+      sessionStorage.setItem(INTRO_KEY, "1");
+    } catch {
+      /* storage unavailable: intro simply plays again next time */
+    }
+    setLoading(false);
+  }, []);
 
   // smooth inertia scrolling (skipped when the visitor prefers reduced motion)
   useEffect(() => {
@@ -55,7 +71,7 @@ export default function App() {
       <AnimatePresence mode="wait">{loading && <Preloader key="preloader" onDone={finishLoading} />}</AnimatePresence>
       <Cursor />
       <ScrollBar />
-      <div aria-hidden="true" className="grain pointer-events-none fixed inset-0 z-[95] opacity-[0.045] mix-blend-overlay" />
+      <div aria-hidden="true" className="grain pointer-events-none fixed inset-0 z-[95] opacity-[0.035] [transform:translateZ(0)]" />
       <Navbar ready={!loading} />
       <main>
         <Hero ready={!loading} />

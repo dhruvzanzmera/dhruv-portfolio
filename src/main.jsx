@@ -1,5 +1,10 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import "@fontsource-variable/bricolage-grotesque/opsz.css";
+import "@fontsource-variable/geist/wght.css";
+import "@fontsource-variable/geist-mono/wght.css";
+import "@fontsource/instrument-serif/latin.css";
+import "@fontsource/instrument-serif/latin-italic.css";
 import "./index.css";
 import App from "./App.jsx";
 

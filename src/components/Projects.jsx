@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import SectionHeading from "./SectionHeading";
+import SmartImage from "./SmartImage";
+import { preloadImage } from "../lib/images";
 import { easeExpo, easeInOut, startScroll, stopScroll } from "../lib/motion";
 import { frontendProjects, fullStackProjects, uiProjects } from "../data/content";
 
@@ -9,6 +11,11 @@ const tabs = [
   { id: "full-stack", label: "Full-stack", category: "Full-stack application", projects: fullStackProjects },
   { id: "frontend", label: "Frontend", category: "Frontend project", projects: [...uiProjects, ...frontendProjects] },
 ];
+
+// must match the grid: 2 columns (~620px) for full-stack, 3 columns (~410px) for frontend on desktop
+const cardSizes = (columns) =>
+  `(min-width: 1280px) ${columns === 3 ? 410 : 620}px, (min-width: ${columns === 3 ? 1024 : 768}px) ${columns === 3 ? 33 : 50}vw, (min-width: 768px) 50vw, 100vw`;
+const DRAWER_SIZES = "(min-width: 672px) 610px, 100vw";
 
 const tagsFor = (project) =>
   (project.tech ? project.tech.flatMap((g) => g.items) : project.highlights ?? []).slice(0, 4);
@@ -148,14 +155,15 @@ function ProjectDrawer({ project, onClose }) {
           transition={{ delay: 0.4, duration: 1.1, ease: easeExpo }}
           className="mx-6 mt-8 overflow-hidden rounded-2xl border border-line sm:mx-8"
         >
-          <motion.img
-            src={project.image}
-            alt={`${project.title} project preview`}
-            initial={{ scale: 1.2 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.4, duration: 1.4, ease: easeExpo }}
-            className="aspect-video w-full bg-paper object-cover"
-          />
+          <motion.div initial={{ scale: 1.2 }} animate={{ scale: 1 }} transition={{ delay: 0.4, duration: 1.4, ease: easeExpo }}>
+            <SmartImage
+              image={project.image}
+              alt={`${project.title} project preview`}
+              sizes={DRAWER_SIZES}
+              priority
+              className="aspect-video w-full"
+            />
+          </motion.div>
         </motion.div>
 
         <div className="space-y-10 px-6 py-10 sm:px-8">
@@ -199,7 +207,7 @@ function ProjectDrawer({ project, onClose }) {
   );
 }
 
-function ProjectCard({ project, category, index, onOpen, offset }) {
+function ProjectCard({ project, category, index, onOpen, offset, columns }) {
   const ref = useRef(null);
   const onPointerMove = (e) => {
     const r = ref.current.getBoundingClientRect();
@@ -211,6 +219,8 @@ function ProjectCard({ project, category, index, onOpen, offset }) {
     <motion.article
       ref={ref}
       onPointerMove={onPointerMove}
+      onPointerEnter={() => preloadImage(project.image, DRAWER_SIZES)}
+      onFocus={() => preloadImage(project.image, DRAWER_SIZES)}
       initial={{ opacity: 0, y: 80 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -8% 0px" }}
@@ -231,11 +241,10 @@ function ProjectCard({ project, category, index, onOpen, offset }) {
           transition={{ duration: 1.3, ease: easeExpo }}
           className="relative aspect-video overflow-hidden"
         >
-          <img
-            src={project.image}
-            alt=""
-            loading="lazy"
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.4s] ease-[var(--ease-expo)] group-hover:scale-[1.06]"
+          <SmartImage
+            image={project.image}
+            sizes={cardSizes(columns)}
+            className="absolute inset-0 transition-transform duration-[1.4s] ease-[var(--ease-expo)] group-hover:scale-[1.06]"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-paper/80 via-paper/0 to-paper/0 opacity-60 transition-opacity duration-700 group-hover:opacity-90" />
           <div className="spotlight pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
@@ -358,6 +367,7 @@ export default function Projects() {
                 index={i}
                 onOpen={openProject}
                 offset={current.projects.length === 2}
+                columns={current.projects.length > 2 ? 3 : 2}
               />
             ))}
           </motion.div>

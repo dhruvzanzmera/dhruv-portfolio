@@ -1,14 +1,16 @@
-import alexMorganPortfolioImage from "../assets/Alex Morgan Portfolio Showcase.png";
-import novaCartImage from "../assets/Nova Cart_ Everyday Finds, Better Priced.png";
-import vertexSolutionsImage from "../assets/Vertex_ Mission-Critical Systems.png";
-import skyPulseImage from "../assets/SkyPulse Weather Companion Dashboard.png";
-import auralisAiImage from "../assets/Auralis AI Assistant Dashboard.png";
-import formaImage from "../assets/FORMA_ A Modern E-commerce Experience.png";
-import nimbusImage from "../assets/Nimbus Admin Dashboard Showcase.png";
-import emberImage from "../assets/Ember & Root Restaurant Showcase.png";
-import orbitImage from "../assets/Orbit AI_ Your Smart Chat Companion.png";
-import wonderKidsImage from "../assets/WonderKids_ Play, Learn & Explore.png";
-import revlineImage from "../assets/Revline Car Marketplace.png";
+import { image } from "../lib/images";
+
+const alexMorganPortfolioImage = image("Alex Morgan Portfolio Showcase.png");
+const novaCartImage = image("Nova Cart_ Everyday Finds, Better Priced.png");
+const vertexSolutionsImage = image("Vertex_ Mission-Critical Systems.png");
+const skyPulseImage = image("SkyPulse Weather Companion Dashboard.png");
+const auralisAiImage = image("Auralis AI Assistant Dashboard.png");
+const formaImage = image("FORMA_ A Modern E-commerce Experience.png");
+const nimbusImage = image("Nimbus Admin Dashboard Showcase.png");
+const emberImage = image("Ember & Root Restaurant Showcase.png");
+const orbitImage = image("Orbit AI_ Your Smart Chat Companion.png");
+const wonderKidsImage = image("WonderKids_ Play, Learn & Explore.png");
+const revlineImage = image("Revline Car Marketplace.png");
 
 export const profile = {
   name: "Dhruv Zanzmera",

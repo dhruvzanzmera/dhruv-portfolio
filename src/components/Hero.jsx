@@ -96,8 +96,8 @@ export default function Hero({ ready }) {
       <motion.div style={{ y: blobY }} aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="bg-grid absolute inset-0" />
         <motion.div style={{ x: glowX, y: glowY }} className="absolute inset-0">
-          <div className="absolute right-[-10%] top-[5%] h-[55vmax] w-[55vmax] rounded-full bg-accent-deep/25 blur-[120px] motion-safe:animate-drift" />
-          <div className="absolute bottom-[-20%] left-[-15%] h-[45vmax] w-[45vmax] rounded-full bg-accent/10 blur-[120px] motion-safe:animate-drift-slow" />
+          <div className="absolute right-[-10%] top-[5%] h-[55vmax] w-[55vmax] rounded-full bg-accent-deep/25 blur-[120px] will-change-transform motion-safe:animate-drift" />
+          <div className="absolute bottom-[-20%] left-[-15%] h-[45vmax] w-[45vmax] rounded-full bg-accent/10 blur-[120px] will-change-transform motion-safe:animate-drift-slow" />
         </motion.div>
       </motion.div>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-paper to-transparent" />

@@ -2,6 +2,7 @@ import { useRef } from "react";
 import {
   motion,
   useAnimationFrame,
+  useInView,
   useMotionValue,
   useReducedMotion,
   useScroll,
@@ -17,6 +18,8 @@ const items = ["Thoughtful digital experiences", "Full-stack development", profi
 // a row that drifts on its own and speeds up / flips direction with scroll velocity
 function VelocityRow({ baseVelocity, className, textClass, starClass }) {
   const reduced = useReducedMotion();
+  const rowRef = useRef(null);
+  const inView = useInView(rowRef, { margin: "100px 0px" });
   const baseX = useMotionValue(0);
   const { scrollY } = useScroll();
   const velocity = useSpring(useVelocity(scrollY), { damping: 50, stiffness: 400 });
@@ -25,7 +28,7 @@ function VelocityRow({ baseVelocity, className, textClass, starClass }) {
   const direction = useRef(1);
 
   useAnimationFrame((_, delta) => {
-    if (reduced) return;
+    if (reduced || !inView) return; // no per-frame work while off screen
     const f = factor.get();
     if (f < 0) direction.current = -1;
     else if (f > 0) direction.current = 1;
@@ -34,8 +37,8 @@ function VelocityRow({ baseVelocity, className, textClass, starClass }) {
   });
 
   return (
-    <div className={`flex overflow-hidden whitespace-nowrap ${className}`}>
-      <motion.div style={{ x }} className="flex w-max" aria-hidden="true">
+    <div ref={rowRef} className={`flex overflow-hidden whitespace-nowrap ${className}`}>
+      <motion.div style={{ x }} className="flex w-max will-change-transform" aria-hidden="true">
         {[0, 1].map((copy) => (
           <div key={copy} className="flex shrink-0">
             {items.map((item) => (
