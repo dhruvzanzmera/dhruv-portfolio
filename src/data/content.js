@@ -17,8 +17,8 @@ export const profile = {
   role: "Senior Full-Stack Developer",
   company: "PixerFect Solutions LLP",
   email: "dhruvzanzmera01@gmail.com",
-  github: "",
-  linkedin: "",
+  github: "https://github.com/dhruvzanzmera/dhruv-portfolio",
+  linkedin: "https://www.linkedin.com/in/dhruv-zanzmera-3a04062b0/",
 };
 
 export const navLinks = [

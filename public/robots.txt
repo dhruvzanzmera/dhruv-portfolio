@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://dhruvzanzmera.github.io/dhruv-portfolio/sitemap.xml
