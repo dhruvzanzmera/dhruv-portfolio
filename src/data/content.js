@@ -255,19 +255,19 @@ export const processSteps = [
 export const stack = [
   {
     group: "Frontend",
-    items: ["React", "JavaScript", "HTML5", "CSS3", "Tailwind CSS", "Vite", "React Router"],
+    items: ["HTML5", "CSS3", "JavaScript", "React", "Next.js", "Tailwind CSS", "Bootstrap", "SCSS", "Vite"],
   },
   {
     group: "Backend & APIs",
-    items: ["Node.js", "Express.js", "REST APIs", "Axios", "Fetch API"],
+    items: ["Node.js", "Express.js", "NestJS", "MongoDB", "REST APIs",],
   },
   {
-    group: "Data & services",
-    items: ["MongoDB", "Mongoose", "Nodemailer"],
+    group: "Version control",
+    items: ["Git", "GitHub", "GitLab"],
   },
   {
-    group: "Authentication & integrations",
-    items: ["JWT"],
+    group: "Hosting",
+    items: ["Vercel", "Render", "Netlify"],
   },
 ];
 
