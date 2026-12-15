@@ -2,7 +2,11 @@ import { useRef } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import SectionHeading, { Eyebrow } from "./SectionHeading";
 import { easeExpo } from "../lib/motion";
+import { image } from "../lib/images";
+import SmartImage from "./SmartImage";
 import { about, experience, profile } from "../data/content";
+
+const profileImage = image("Profile Picture.png");
 
 function Word({ word, range, progress }) {
   const opacity = useTransform(progress, range, [0.12, 1]);
@@ -35,12 +39,16 @@ export default function About() {
             style={{ rotate: cardRotate, y: cardY }}
             className="relative mx-auto aspect-[4/5] max-w-xs overflow-hidden rounded-[1.75rem] border border-line bg-gradient-to-br from-raised via-surface to-paper p-7 lg:sticky lg:top-28"
           >
-            <div aria-hidden="true" className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-accent/20 blur-3xl motion-safe:animate-drift" />
-            <div className="relative flex h-full flex-col justify-between">
+            <SmartImage
+              image={profileImage}
+              alt={`${profile.name} profile`}
+              sizes="(min-width: 1024px) 25vw, 320px"
+              className="absolute inset-0"
+              imgClassName="object-[center_30%]"
+            />
+            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-black/25" />
+            <div className="relative z-10 flex h-full flex-col justify-between">
               <span className="font-mono text-[0.65rem] uppercase tracking-[0.2em] text-muted">ID — 001</span>
-              <span aria-hidden="true" className="font-serif text-[7.5rem] italic leading-[0.8] text-accent">
-                dz.
-              </span>
               <div>
                 <p className="font-display text-xl font-semibold tracking-tight">{profile.name}</p>
                 <p className="mt-1 text-sm text-muted">{profile.role}</p>
