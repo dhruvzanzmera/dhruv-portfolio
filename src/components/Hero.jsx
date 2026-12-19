@@ -26,6 +26,9 @@ function HeroIllustration({ ready }) {
             <stop offset="0" stopColor="#9cc3e6" stopOpacity="0.22" />
             <stop offset="1" stopColor="#5d8fbd" stopOpacity="0" />
           </radialGradient>
+          <clipPath id="hero-screen-clip">
+            <rect x="316" y="190" width="166" height="224" rx="8" />
+          </clipPath>
           <filter id="hero-shadow" x="-30%" y="-30%" width="160%" height="170%">
             <feDropShadow dx="0" dy="24" stdDeviation="22" floodColor="#000000" floodOpacity="0.42" />
           </filter>
@@ -52,15 +55,49 @@ function HeroIllustration({ ready }) {
           <rect x="181" y="337" width="72" height="7" rx="3.5" fill="#8b94a1" fillOpacity="0.7" />
           <rect x="169" y="365" width="96" height="24" rx="12" fill="#9cc3e6" fillOpacity="0.16" />
 
-          <rect x="319" y="196" width="181" height="12" rx="6" fill="#eef1f4" fillOpacity="0.78" />
-          <rect x="319" y="220" width="133" height="8" rx="4" fill="#8b94a1" fillOpacity="0.6" />
-          <rect x="319" y="254" width="181" height="1" fill="#ffffff" fillOpacity="0.12" />
-          <text x="319" y="283" fill="#9cc3e6" fontFamily="monospace" fontSize="13">const idea = {"{"}</text>
-          <rect x="319" y="296" width="118" height="7" rx="3.5" fill="#eef1f4" fillOpacity="0.58" />
-          <rect x="339" y="312" width="147" height="7" rx="3.5" fill="#eef1f4" fillOpacity="0.32" />
-          <text x="319" y="350" fill="#9cc3e6" fontFamily="monospace" fontSize="13">{"}"}</text>
-          <rect x="319" y="375" width="96" height="25" rx="12.5" fill="url(#hero-card)" />
-          <path d="M344 387h44m-8-7 8 7-8 7" fill="none" stroke="#08090b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <g clipPath="url(#hero-screen-clip)">
+            <motion.g
+              animate={ready ? { y: [0, -38, 0] } : undefined}
+              transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+            >
+              <rect x="319" y="196" width="160" height="66" rx="11" fill="#ffffff" fillOpacity="0.045" stroke="#ffffff" strokeOpacity="0.08" />
+              <rect x="330" y="207" width="25" height="25" rx="8" fill="#9cc3e6" fillOpacity="0.2" />
+              <path d="M337 219h11m-5.5-5.5v11" stroke="#9cc3e6" strokeWidth="1.5" strokeLinecap="round" />
+              <rect x="364" y="209" width="89" height="7" rx="3.5" fill="#eef1f4" fillOpacity="0.72" />
+              <rect x="364" y="222" width="61" height="5" rx="2.5" fill="#8b94a1" fillOpacity="0.7" />
+              <rect x="330" y="243" width="137" height="7" rx="3.5" fill="#eef1f4" fillOpacity="0.24" />
+
+              <rect x="319" y="274" width="160" height="66" rx="11" fill="#ffffff" fillOpacity="0.045" stroke="#ffffff" strokeOpacity="0.08" />
+              <rect x="330" y="286" width="63" height="41" rx="7" fill="#9cc3e6" fillOpacity="0.14" />
+              <rect x="339" y="296" width="45" height="5" rx="2.5" fill="#9cc3e6" fillOpacity="0.7" />
+              <rect x="339" y="307" width="32" height="5" rx="2.5" fill="#9cc3e6" fillOpacity="0.42" />
+              <rect x="402" y="288" width="65" height="7" rx="3.5" fill="#eef1f4" fillOpacity="0.66" />
+              <rect x="402" y="302" width="54" height="5" rx="2.5" fill="#8b94a1" fillOpacity="0.66" />
+              <rect x="402" y="316" width="65" height="5" rx="2.5" fill="#8b94a1" fillOpacity="0.4" />
+
+              <rect x="319" y="352" width="160" height="66" rx="11" fill="#ffffff" fillOpacity="0.045" stroke="#ffffff" strokeOpacity="0.08" />
+              <text x="330" y="372" fill="#9cc3e6" fontFamily="monospace" fontSize="9">const idea = {"{"}</text>
+              <rect x="330" y="382" width="112" height="5" rx="2.5" fill="#eef1f4" fillOpacity="0.58" />
+              <rect x="342" y="394" width="125" height="5" rx="2.5" fill="#eef1f4" fillOpacity="0.32" />
+              <text x="330" y="411" fill="#9cc3e6" fontFamily="monospace" fontSize="9">{"}"}</text>
+
+              <rect x="319" y="430" width="160" height="66" rx="11" fill="#ffffff" fillOpacity="0.045" stroke="#ffffff" strokeOpacity="0.08" />
+              <rect x="330" y="443" width="136" height="7" rx="3.5" fill="#eef1f4" fillOpacity="0.64" />
+              <rect x="330" y="458" width="94" height="5" rx="2.5" fill="#8b94a1" fillOpacity="0.58" />
+              <rect x="330" y="474" width="56" height="12" rx="6" fill="#9cc3e6" fillOpacity="0.28" />
+            </motion.g>
+          </g>
+          <rect x="489" y="195" width="4" height="214" rx="2" fill="#ffffff" fillOpacity="0.08" />
+          <motion.rect
+            x="489"
+            y="197"
+            width="4"
+            height="54"
+            rx="2"
+            fill="#9cc3e6"
+            animate={ready ? { y: [197, 351, 197] } : undefined}
+            transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+          />
         </g>
 
         <g transform="translate(412 390)">
