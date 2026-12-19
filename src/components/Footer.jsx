@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { navLinks, profile } from "../data/content";
+import { scrollToTop } from "../lib/motion";
 
 const YEAR = new Date().getFullYear();
 
@@ -33,17 +34,6 @@ export default function Footer() {
           </nav>
         </div>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-line pt-6 font-mono text-[0.7rem] uppercase tracking-[0.18em] text-muted sm:flex-row sm:items-center">
-          <p>
-            © {YEAR} {profile.name}
-          </p>
-          <a href="#home" className="group flex items-center gap-2 text-ink transition-colors hover:text-accent">
-            Back to top
-            <span aria-hidden="true" className="transition-transform duration-500 group-hover:-translate-y-1">
-              ↑
-            </span>
-          </a>
-        </div>
       </div>
 
       <motion.p

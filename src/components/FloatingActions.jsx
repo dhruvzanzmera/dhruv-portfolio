@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { profile } from "../data/content";
+import { scrollToTop } from "../lib/motion";
 
 export default function FloatingActions() {
   const { scrollY, scrollYProgress } = useScroll();
@@ -13,6 +14,9 @@ export default function FloatingActions() {
         {show && (
           <motion.a
             href="#home"
+            onClick={(event) => {
+              if (scrollToTop()) event.preventDefault();
+            }}
             aria-label="Go to top"
             title="Go to top"
             initial={{ opacity: 0, scale: 0.5, y: 20 }}

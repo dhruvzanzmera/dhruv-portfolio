@@ -8,6 +8,11 @@ export const setLenis = (instance) => {
 };
 export const stopScroll = () => lenis?.stop();
 export const startScroll = () => lenis?.start();
+export const scrollToTop = () => {
+  if (!lenis) return false;
+  lenis.scrollTo(0);
+  return true;
+};
 
 export const wrap = (min, max, v) => {
   const range = max - min;

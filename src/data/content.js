@@ -17,7 +17,7 @@ export const profile = {
   role: "Senior Full-Stack Developer",
   company: "PixerFect Solutions LLP",
   email: "dhruvzanzmera01@gmail.com",
-  github: "https://github.com/dhruvzanzmera/dhruv-portfolio",
+  github: "https://github.com/dhruvzanzmera",
   linkedin: "https://www.linkedin.com/in/dhruv-zanzmera-3a04062b0/",
 };
 
@@ -254,19 +254,23 @@ export const processSteps = [
 
 export const stack = [
   {
+    group: "Languages & Web Fundamentals",
+    items: ["C", "C++", "HTML5", "CSS3", "JavaScript"],
+  },
+  {
     group: "Frontend",
-    items: ["HTML5", "CSS3", "JavaScript", "React", "Next.js", "Tailwind CSS", "Bootstrap", "SCSS", "Vite"],
+    items: ["React", "Next.js", "Vite", "Tailwind CSS", "Bootstrap", "SCSS"],
   },
   {
-    group: "Backend & APIs",
-    items: ["Node.js", "Express.js", "NestJS", "MongoDB", "REST APIs",],
+    group: "Backend & Data",
+    items: ["Node.js", "Express.js", "MongoDB", "REST APIs"],
   },
   {
-    group: "Version control",
+    group: "Version Control",
     items: ["Git", "GitHub", "GitLab"],
   },
   {
-    group: "Hosting",
+    group: "Deployment",
     items: ["Vercel", "Render", "Netlify"],
   },
 ];
