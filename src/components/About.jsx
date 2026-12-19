@@ -52,10 +52,6 @@ export default function About() {
               <div>
                 <p className="font-display text-xl font-semibold tracking-tight">{profile.name}</p>
                 <p className="mt-1 text-sm text-muted">{profile.role}</p>
-                <p className="mt-4 flex items-center gap-2 font-mono text-[0.65rem] uppercase tracking-[0.18em] text-ink/70">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  {profile.company}
-                </p>
               </div>
             </div>
           </motion.div>
@@ -77,7 +73,7 @@ export default function About() {
             <ul className="border-t border-line">
               {experience.map((job, i) => (
                 <motion.li
-                  key={job.role + job.company}
+                  key={job.role + job.period}
                   initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
@@ -95,7 +91,6 @@ export default function About() {
                     </p>
                     <div>
                       <h3 className="font-display text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">{job.role}</h3>
-                      <p className="mt-1 font-serif text-xl italic text-muted">{job.company}</p>
                       <p className="mt-4 max-w-lg leading-relaxed text-muted">{job.summary}</p>
                       {job.points.length > 0 && (
                         <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-muted">

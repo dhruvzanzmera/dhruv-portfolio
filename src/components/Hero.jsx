@@ -1,59 +1,80 @@
-import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
+import { useRef } from "react";
+import { motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
 import Magnetic from "./Magnetic";
 import { easeExpo } from "../lib/motion";
 import { profile } from "../data/content";
 
-const roles = ["products", "interfaces", "APIs", "experiences"];
-
-function SplitLine({ text, ready, delay = 0, className = "" }) {
+function HeroIllustration({ ready }) {
   return (
-    <span aria-hidden="true" className={`block overflow-hidden whitespace-nowrap pb-[0.06em] ${className}`}>
-      {[...text].map((ch, i) => (
-        <motion.span
-          key={i}
-          className="inline-block will-change-transform"
-          initial={{ y: "105%", rotate: 8 }}
-          animate={ready ? { y: "0%", rotate: 0 } : undefined}
-          transition={{ delay: delay + i * 0.045, duration: 1.1, ease: easeExpo }}
-        >
-          {ch === " " ? " " : ch}
-        </motion.span>
-      ))}
-    </span>
-  );
-}
-
-function RotatingBadge() {
-  const text = "scroll to explore • scroll to explore • ";
-  return (
-    <a
-      href="#projects"
-      data-cursor="Work"
-      aria-label="Scroll to projects"
-      className="group relative flex h-32 w-32 items-center justify-center lg:h-36 lg:w-36"
+    <motion.div
+      animate={ready ? { y: [0, -12, 0] } : undefined}
+      transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+      className="relative"
     >
-      <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full motion-safe:animate-spin-slow" aria-hidden="true">
+      <svg viewBox="0 0 640 580" role="img" aria-labelledby="hero-vector-title" className="relative z-10 h-auto w-full overflow-visible">
+        <title id="hero-vector-title">Abstract illustration of a digital interface</title>
         <defs>
-          <path id="badge-circle" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
+          <linearGradient id="hero-panel" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stopColor="#1c2531" />
+            <stop offset="1" stopColor="#0d1117" />
+          </linearGradient>
+          <linearGradient id="hero-card" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stopColor="#9cc3e6" stopOpacity="0.95" />
+            <stop offset="1" stopColor="#5d8fbd" stopOpacity="0.75" />
+          </linearGradient>
+          <radialGradient id="hero-orb">
+            <stop offset="0" stopColor="#9cc3e6" stopOpacity="0.22" />
+            <stop offset="1" stopColor="#5d8fbd" stopOpacity="0" />
+          </radialGradient>
+          <filter id="hero-shadow" x="-30%" y="-30%" width="160%" height="170%">
+            <feDropShadow dx="0" dy="24" stdDeviation="22" floodColor="#000000" floodOpacity="0.42" />
+          </filter>
         </defs>
-        <text className="fill-muted font-mono text-[8.2px] uppercase tracking-[0.2em]">
-          <textPath href="#badge-circle">{text}</textPath>
-        </text>
+
+        <circle cx="330" cy="286" r="236" fill="url(#hero-orb)" />
+        <ellipse cx="320" cy="290" rx="270" ry="138" transform="rotate(-27 320 290)" fill="none" stroke="#9cc3e6" strokeOpacity="0.2" />
+        <ellipse cx="320" cy="290" rx="228" ry="116" transform="rotate(34 320 290)" fill="none" stroke="#eef1f4" strokeOpacity="0.1" strokeDasharray="3 12" />
+        <circle cx="82" cy="288" r="5" fill="#9cc3e6" />
+        <circle cx="541" cy="145" r="4" fill="#eef1f4" fillOpacity="0.8" />
+
+        <g transform="rotate(-7 320 285)" filter="url(#hero-shadow)">
+          <rect x="106" y="115" width="428" height="336" rx="26" fill="url(#hero-panel)" stroke="#eef1f4" strokeOpacity="0.18" />
+          <path d="M107 143a27 27 0 0 1 27-27h374a26 26 0 0 1 26 27v25H107z" fill="#ffffff" fillOpacity="0.035" />
+          <circle cx="137" cy="143" r="5" fill="#f28b82" />
+          <circle cx="155" cy="143" r="5" fill="#fbbc04" />
+          <circle cx="173" cy="143" r="5" fill="#81c995" />
+          <rect x="224" y="135" width="190" height="16" rx="8" fill="#ffffff" fillOpacity="0.08" />
+
+          <rect x="139" y="196" width="155" height="218" rx="16" fill="#ffffff" fillOpacity="0.035" stroke="#ffffff" strokeOpacity="0.08" />
+          <circle cx="216" cy="258" r="38" fill="url(#hero-card)" />
+          <path d="M202 258l10 10 20-23" fill="none" stroke="#08090b" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="169" y="317" width="96" height="9" rx="4.5" fill="#eef1f4" fillOpacity="0.76" />
+          <rect x="181" y="337" width="72" height="7" rx="3.5" fill="#8b94a1" fillOpacity="0.7" />
+          <rect x="169" y="365" width="96" height="24" rx="12" fill="#9cc3e6" fillOpacity="0.16" />
+
+          <rect x="319" y="196" width="181" height="12" rx="6" fill="#eef1f4" fillOpacity="0.78" />
+          <rect x="319" y="220" width="133" height="8" rx="4" fill="#8b94a1" fillOpacity="0.6" />
+          <rect x="319" y="254" width="181" height="1" fill="#ffffff" fillOpacity="0.12" />
+          <text x="319" y="283" fill="#9cc3e6" fontFamily="monospace" fontSize="13">const idea = {"{"}</text>
+          <rect x="319" y="296" width="118" height="7" rx="3.5" fill="#eef1f4" fillOpacity="0.58" />
+          <rect x="339" y="312" width="147" height="7" rx="3.5" fill="#eef1f4" fillOpacity="0.32" />
+          <text x="319" y="350" fill="#9cc3e6" fontFamily="monospace" fontSize="13">{"}"}</text>
+          <rect x="319" y="375" width="96" height="25" rx="12.5" fill="url(#hero-card)" />
+          <path d="M344 387h44m-8-7 8 7-8 7" fill="none" stroke="#08090b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+
+        <g transform="translate(412 390)">
+          <rect width="126" height="70" rx="18" fill="#11161d" stroke="#eef1f4" strokeOpacity="0.16" />
+          <text x="63" y="44" textAnchor="middle" fill="#9cc3e6" fontFamily="monospace" fontSize="25">&lt;/&gt;</text>
+        </g>
       </svg>
-      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-paper transition-transform duration-500 group-hover:scale-125">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-          <path d="M12 5v14M6 13l6 6 6-6" />
-        </svg>
-      </span>
-    </a>
+      <div aria-hidden="true" className="absolute -right-1 top-[12%] h-3 w-3 rounded-full bg-accent shadow-[0_0_24px_8px_rgb(156_195_230/0.35)]" />
+    </motion.div>
   );
 }
 
 export default function Hero({ ready }) {
   const ref = useRef(null);
-  const [roleIndex, setRoleIndex] = useState(0);
-
   // scroll-linked exit
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], [0, 220]);
@@ -67,23 +88,11 @@ export default function Hero({ ready }) {
   const glowX = useSpring(px, { stiffness: 50, damping: 20 });
   const glowY = useSpring(py, { stiffness: 50, damping: 20 });
 
-  useEffect(() => {
-    if (!ready) return undefined;
-    const id = setInterval(() => setRoleIndex((i) => (i + 1) % roles.length), 2400);
-    return () => clearInterval(id);
-  }, [ready]);
-
   const onPointerMove = (e) => {
     const r = ref.current.getBoundingClientRect();
     px.set(((e.clientX - r.left) / r.width - 0.5) * 120);
     py.set(((e.clientY - r.top) / r.height - 0.5) * 120);
   };
-
-  const fade = (delay) => ({
-    initial: { opacity: 0, y: 30 },
-    animate: ready ? { opacity: 1, y: 0 } : undefined,
-    transition: { duration: 1.1, ease: easeExpo, delay },
-  });
 
   return (
     <section
@@ -104,74 +113,44 @@ export default function Hero({ ready }) {
 
       <motion.div
         style={{ y, scale, opacity }}
-        className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end px-5 pb-10 pt-28 md:pb-12"
+        className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 items-center gap-10 px-5 pb-12 pt-28 md:gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8"
       >
-        {/* meta row */}
-        <motion.div
-          {...fade(0.6)}
-          className="mb-8 flex flex-wrap items-center justify-between gap-3 font-mono text-[0.7rem] uppercase tracking-[0.2em] text-muted md:mb-10"
-        >
-          <span className="flex items-center gap-3">
+        <div className="relative z-10 max-w-2xl">
+          <motion.p
+            initial={{ opacity: 0, y: 18 }}
+            animate={ready ? { opacity: 1, y: 0 } : undefined}
+            transition={{ duration: 0.8, ease: easeExpo, delay: 0.25 }}
+            className="flex items-center gap-3 font-mono text-[0.68rem] uppercase tracking-[0.2em] text-muted"
+          >
             <span className="h-px w-8 bg-accent" />
-            {profile.role}
-          </span>
-          <span>
-            <span className="text-accent">@</span> {profile.company}
-          </span>
-        </motion.div>
-
-        {/* name */}
-        <h1
-          aria-label={`${profile.name}, ${profile.role}`}
-          className="font-display font-bold leading-[0.82] tracking-[-0.055em]"
-        >
-          <span className="flex items-end justify-between gap-6">
-            <SplitLine text="Dhruv" ready={ready} delay={0.1} className="text-[clamp(4rem,14.5vw,14rem)]" />
-            <motion.span {...fade(1.2)} className="mb-4 hidden md:block">
-              <RotatingBadge />
-            </motion.span>
-          </span>
-          <span className="flex flex-col items-start md:flex-row md:items-end md:justify-end md:gap-10">
-            <motion.span
-              aria-hidden="true"
-              {...fade(1)}
-              className="order-2 mb-3 mt-4 max-w-[15rem] font-sans text-sm font-normal leading-relaxed tracking-normal text-muted md:order-1 md:mt-0 md:mb-6"
-            >
-              <span className="font-serif text-2xl italic leading-none text-ink">Full-stack</span> developer turning ideas into
-              considered, dependable web products.
-            </motion.span>
-            <SplitLine
-              text="Zanzmera"
-              ready={ready}
-              delay={0.3}
-              className="order-1 text-[clamp(4rem,14.5vw,14rem)] md:order-2"
-            />
-          </span>
-        </h1>
-
-        {/* bottom row */}
-        <div className="mt-8 grid gap-8 border-t border-line pt-8 md:mt-10 md:grid-cols-[1fr_auto] md:items-end">
-          <motion.p {...fade(1.1)} className="max-w-xl text-lg leading-snug text-ink/90 sm:text-2xl">
-            I build thoughtful{" "}
-            <span className="relative inline-flex overflow-hidden align-bottom">
-              <AnimatePresence mode="popLayout" initial={false}>
-                <motion.span
-                  key={roles[roleIndex]}
-                  initial={{ y: "100%", opacity: 0 }}
-                  animate={{ y: "0%", opacity: 1 }}
-                  exit={{ y: "-100%", opacity: 0 }}
-                  transition={{ duration: 0.7, ease: easeExpo }}
-                  className="inline-block font-serif text-[1.2em] italic leading-none text-accent"
-                >
-                  {roles[roleIndex]}
-                </motion.span>
-              </AnimatePresence>
-            </span>
+            Thoughtful work for the web
+          </motion.p>
+          <motion.h1
+            initial={{ opacity: 0, y: 28 }}
+            animate={ready ? { opacity: 1, y: 0 } : undefined}
+            transition={{ duration: 1, ease: easeExpo, delay: 0.35 }}
+            aria-label={profile.name}
+            className="mt-7 font-display text-[clamp(3.5rem,8vw,7.5rem)] font-bold leading-[0.9] tracking-[-0.06em]"
+          >
+            Dhruv
             <br />
-            from the first idea to the final detail.
+            <span className="font-serif font-normal italic text-accent">Zanzmera.</span>
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0, y: 22 }}
+            animate={ready ? { opacity: 1, y: 0 } : undefined}
+            transition={{ duration: 0.9, ease: easeExpo, delay: 0.5 }}
+            className="mt-7 max-w-xl text-base leading-relaxed text-ink/75 sm:text-lg"
+          >
+            I turn ideas into thoughtful digital experiences, blending purposeful design with reliable engineering to build products that feel as good as they work.
           </motion.p>
 
-          <motion.div {...fade(1.25)} className="flex flex-wrap items-center gap-3">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={ready ? { opacity: 1, y: 0 } : undefined}
+            transition={{ duration: 0.9, ease: easeExpo, delay: 0.65 }}
+            className="mt-9 flex flex-wrap items-center gap-3"
+          >
             <Magnetic>
               <a
                 href="#projects"
@@ -194,6 +173,15 @@ export default function Hero({ ready }) {
             </Magnetic>
           </motion.div>
         </div>
+
+        <motion.div
+          initial={{ opacity: 0, scale: 0.94, x: 24 }}
+          animate={ready ? { opacity: 1, scale: 1, x: 0 } : undefined}
+          transition={{ duration: 1.1, ease: easeExpo, delay: 0.4 }}
+          className="mx-auto w-full max-w-[35rem] lg:ml-auto"
+        >
+          <HeroIllustration ready={ready} />
+        </motion.div>
       </motion.div>
     </section>
   );

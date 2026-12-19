@@ -15,7 +15,6 @@ const revlineImage = image("Revline Car Marketplace.png");
 export const profile = {
   name: "Dhruv Zanzmera",
   role: "Senior Full-Stack Developer",
-  company: "PixerFect Solutions LLP",
   email: "dhruvzanzmera01@gmail.com",
   github: "https://github.com/dhruvzanzmera",
   linkedin: "https://www.linkedin.com/in/dhruv-zanzmera-3a04062b0/",
@@ -276,16 +275,15 @@ export const stack = [
 ];
 
 export const about = [
-  "I’m Dhruv Zanzmera, a Senior Full-Stack Developer at PixerFect Solutions LLP.",
+  "I’m Dhruv Zanzmera, a Senior Full-Stack Developer focused on building thoughtful, dependable web experiences.",
   "I work across frontend and backend development, bringing a product-minded perspective to the way web experiences are planned, built, and refined.",
 ];
 
 export const experience = [
   {
     role: profile.role,
-    company: profile.company,
     period: "Present",
-    summary: "Working across frontend and backend development to shape considered, user-focused web experiences.",
+    summary: "Building thoughtful, user-focused web experiences across frontend and backend development.",
     points: [],
   },
 ];

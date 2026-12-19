@@ -1,6 +1,6 @@
 # Dhruv Zanzmera — Portfolio
 
-Personal portfolio for Dhruv Zanzmera, Senior Full-Stack Developer at PixerFect Solutions LLP. Built with React, Vite, Tailwind CSS, Motion, Three.js, and Lenis.
+Personal portfolio for Dhruv Zanzmera, a Senior Full-Stack Developer. Built with React, Vite, Tailwind CSS, Motion, Three.js, and Lenis.
 
 ## Getting started
 
