@@ -76,7 +76,7 @@ export default function Process() {
               </p>
             </div>
             {processSteps.map((s, i) => (
-              <StepCard key={s.title} step={s} i={i} className="h-[min(26rem,52vh)] w-[min(30rem,38vw)] shrink-0" />
+              <StepCard key={s.title} step={s} i={i} className="min-h-[min(26rem,52vh)] w-[min(30rem,38vw)] shrink-0" />
             ))}
           </motion.div>
           <div className="mx-auto mt-12 w-full max-w-7xl px-5">

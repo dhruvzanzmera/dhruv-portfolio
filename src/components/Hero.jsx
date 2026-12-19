@@ -95,7 +95,7 @@ function HeroIllustration({ ready }) {
             height="54"
             rx="2"
             fill="#9cc3e6"
-            animate={ready ? { y: [197, 351, 197] } : undefined}
+            animate={ready ? { y: [0, 154, 0] } : undefined}
             transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
           />
         </g>
