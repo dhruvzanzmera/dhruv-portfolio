@@ -22,12 +22,12 @@ function StepCard({ step, i, className = "" }) {
       <div className="relative">
         <span
           aria-hidden="true"
-          className="block font-serif text-[clamp(5rem,9vw,8.5rem)] italic leading-none text-accent/90 transition-transform duration-700 ease-[var(--ease-expo)] group-hover:-translate-y-2"
+          className="block font-serif text-[clamp(5rem,9vw,8.5rem)] italic leading-none text-accent/90 transition-transform duration-700 ease-[var(--ease-expo)] group-hover:-translate-y-2 lg:text-[clamp(4.5rem,8vw,7rem)]"
         >
           0{i + 1}
         </span>
-        <h3 className="mt-6 font-display text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">{step.title}</h3>
-        <p className="mt-3 max-w-sm leading-relaxed text-muted">{step.text}</p>
+        <h3 className="mt-4 font-display text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">{step.title}</h3>
+        <p className="mt-2 max-w-sm leading-relaxed text-muted">{step.text}</p>
       </div>
     </article>
   );
@@ -62,9 +62,9 @@ export default function Process() {
     <section id="process" className="relative border-t border-line">
       {/* desktop: pinned horizontal scroll */}
       <div ref={sectionRef} className="relative hidden lg:block" style={{ height: `calc(100vh + ${distance}px)` }}>
-        <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
+        <div className="sticky top-20 flex h-[calc(100vh-5rem)] flex-col justify-center overflow-hidden">
           <div className="mx-auto w-full max-w-7xl px-5">
-            <SectionHeading index="02" label="Process" title="A considered" italic="process." className="!mb-12" />
+            <SectionHeading index="02" label="Process" title="A considered" italic="process." className="!mb-8" />
           </div>
           <motion.div ref={trackRef} style={{ x }} className="flex w-max gap-6 pl-[max(1.25rem,calc((100vw-80rem)/2+1.25rem))] pr-[10vw]">
             <div className="flex w-[26rem] shrink-0 flex-col justify-end pb-2 pr-8">
@@ -76,10 +76,10 @@ export default function Process() {
               </p>
             </div>
             {processSteps.map((s, i) => (
-              <StepCard key={s.title} step={s} i={i} className="min-h-[min(26rem,52vh)] w-[min(30rem,38vw)] shrink-0" />
+              <StepCard key={s.title} step={s} i={i} className="min-h-[min(26rem,52vh)] w-[min(30rem,38vw)] shrink-0 lg:p-7" />
             ))}
           </motion.div>
-          <div className="mx-auto mt-12 w-full max-w-7xl px-5">
+          <div className="mx-auto mt-6 w-full max-w-7xl px-5">
             <div className="h-px w-full bg-line">
               <motion.div style={{ scaleX: smooth }} className="h-px origin-left bg-accent" />
             </div>
